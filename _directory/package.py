@@ -14,7 +14,8 @@ files = {path.relative_to(root).as_posix():path.read_bytes()
 if set(files) != {'index.html','about/index.html','norris-lake/dock-care/index.html',
                       'norris-lake/index.html','norris-lake/marinas/index.html',
                       'norris-lake/boat-service/index.html','norris-lake/boat-lifts/index.html',
-                      'icon.svg','lake.svg','guide.css','robots.txt','norris-lake/dock-adjustment-cost/index.html'}:
+                      'norris-lake/home-watch/index.html','norris-lake/home-watch-cost/index.html',
+                      'norris-lake/rental-turnover/index.html','cabin.svg','icon.svg','lake.svg','guide.css','robots.txt','norris-lake/dock-adjustment-cost/index.html'}:
     raise ValueError('Unexpected site file set')
 if args.release_domain:
     base = 'https://' + args.release_domain + '/'

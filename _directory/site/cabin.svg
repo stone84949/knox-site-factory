@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 440" preserveAspectRatio="xMidYMid slice">
+<defs><pattern id="ripples" width="100" height="24" patternUnits="userSpaceOnUse"><path d="M0 4h23m20 8h31m6 8h13" stroke="#d1e3bb" opacity=".46" stroke-width="2"/></pattern>
+<g id="pine"><path d="M0 0l-13 31h6l-12 26h8l-14 27h50L11 57h8L7 31h6Z"/><path d="M-3 78h6v18h-6z"/></g></defs>
+<path fill="#f6dc9f" d="M0 0h480v440H0z"/><circle cx="304" cy="133" r="65" fill="#f5a53d"/>
+<path fill="#a7b891" d="M0 135L86 74l75 48 59-28 127 68 83-54 50 24v150H0Z"/>
+<path fill="#648e78" d="M0 167q100-93 201 0l85 36 194-73v145H0Z"/>
+<path fill="#20554b" d="M0 122l65 27 83 68 104 17H0zm480 36l-60 6-58 47-89 16h207z"/>
+<path fill="#43877f" d="M0 224h480v216H0z"/><path fill="url(#ripples)" d="M0 228h480v212H0z"/>
+<path stroke="#f7d37c" stroke-width="4" d="M280 236h54m-64 10h46m-27 12h54m-80 16h62m-35 18h28"/>
+<g fill="#123f39"><use href="#pine" transform="translate(46 5) scale(2.8)"/><use href="#pine" transform="translate(112 103) scale(1.6)"/><use href="#pine" transform="translate(462 45) scale(2.5)"/><path d="M0 210l199 54L0 299zM480 223l-105 33 105 22z"/></g>
+<path fill="#153e37" d="M0 300L130 245 391 250 480 295V440H0Z"/>
+<path fill="#436d51" d="M0 330Q238 262 480 324V440H0Z"/>
+<path fill="#d09456" d="M110 207L203 118 299 207V328H110Z"/>
+<path fill="#99613c" d="M299 205H399V325H299Z"/>
+<path fill="#23463d" d="M323 148V90H351V148Z"/>
+<path fill="#214b43" d="M203 108H322L423 216H302Z"/>
+<path d="M89 220L203 108 316 220" stroke="#15362e" fill="none" stroke-width="18"/>
+<path d="M102 228L203 128 303 228" stroke="#f4cd8a" fill="none" stroke-width="5"/>
+<g fill="#ffdf91" stroke="#143c34" stroke-width="7"><path d="M131 223H180V282H131Z M233 222H274V326H233Z M325 224H372V282H325Z"/><circle cx="203" cy="179" r="16"/></g>
+<path stroke="#173c33" stroke-width="4" d="M155 225V280M133 251H179M349 225V282M325 251H372M235 264H274"/>
+<path fill="#153e37" d="M91 318H410V335H91Z"/>
+<path d="M202 338H288L304 358H186Z" fill="#e5b276"/>
+<path fill="#efd6a5" d="M219 358H269L380 440H150Z"/>
+<g fill="#163d35"><use href="#pine" transform="translate(45 114) scale(3.9)"/><use href="#pine" transform="translate(443 168) scale(3.1)"/></g></svg>

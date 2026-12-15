@@ -89,3 +89,29 @@ header a:last-child{margin-left:10px}
  .finder .line label{display:grid;gap:4px;width:100%}
  .route b{font-size:23px}
 }
+
+.feature{display:grid;grid-template-columns:1fr 2.4fr;align-items:center;background:#e4eddc;margin:28px 0}
+.feature div{padding:22px 30px}
+.feature small{display:block;color:#704016;font-weight:600;margin-bottom:6px}
+.feature img{width:100%;height:100%;max-height:264px;object-fit:cover}
+.feature a,.owner aside a{display:inline-block;padding:11px 0;font-weight:600}
+.owner .plan,.owner .sheet{padding:22px 0;border-top:1px solid var(--rule)}
+.owner legend{padding-top:14px}
+.owner textarea{display:block;margin:7px 0 12px;padding:12px;font:inherit;width:100%;resize:vertical;background:var(--paper);color:var(--ink);border:1px solid var(--ink)}
+.owner #copy,.owner #print{background:var(--ink);color:white}
+.owner #copied{display:block;margin-top:8px}
+.owner li{padding:5px 0;max-width:68ch}
+.baseline{display:flex;align-items:center;min-height:48px;gap:10px;margin-bottom:10px}
+.baseline input{width:21px;height:21px;accent-color:var(--ink)}
+@media(max-width:740px){
+ .feature{grid-template-columns:1fr}
+ .feature img{height:184px;object-position:50% 49%}
+ .feature div{padding:18px}
+ .owner .finder select{width:100%;margin:4px 0}
+ .owner textarea{min-height:260px}
+}
+@media print{
+ body:has(.sheet) .owner>:not(.sheet),body:has(.sheet) footer{display:none}
+ .sheet li{list-style-type:square;margin:12px 0}
+ .sheet:before{content:"Norris Lake  /  TN Service Guide";font-weight:bold}
+}

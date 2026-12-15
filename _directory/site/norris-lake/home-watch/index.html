@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Norris Lake home watch | Checks, photos and seasonal care</title><meta name="description" content="Compare three Norris Lake property watch providers, plan visits while you’re away and prepare a request for a second home or cabin.">
+<link rel="stylesheet" href="../../guide.css">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+</head><body>
+<header><a href="../../index.html" class="brand"><span>TN</span> Service Guide</a>
+<a class="lake-home" href="../index.html">Norris Lake</a>
+<a href="../../about/index.html">How we check listings</a></header>
+<main class="owner">
+<section class="intro"><div><small class="location">Norris Lake · Homeowner guide</small>
+<h1>Who checks my lake house while I’m away?</h1><p>Find someone to visit between stays, document changes and tell you what needs a decision.</p></div><img src="../../cabin.svg" alt="" width="300" height="240"></section>
+
+<section class="choices"><h2>What do you need covered?</h2>
+<div class="paths">
+<a class="route" href="#visits"><span>While I’m away</span><b>Regular house checks →</b><span>Compare visits, reports and local coverage.</span></a>
+<a class="route" href="../home-watch-cost/index.html"><span>Planning a season</span><b>Visit costs →</b><span>Budget for a first visit and recurring checks.</span></a>
+<a class="route" href="../rental-turnover/index.html"><span>Between guests</span><b>Rental turnover →</b><span>Separate cleaning from booking and guest support.</span></a>
+</div></section>
+<h2 id="visits">Three places to start</h2>
+<p>For a written record of changes, ask True-Grit about its baseline. For light cleaning with photos, ask Lenz. For a stocked kitchen before arrival, ask Norris Lake Concierge.</p>
+<article><small>Campbell County · La Follette, Jacksboro and Caryville</small>
+<h2>True-Grit Services</h2>
+<p>True-Grit describes visual checks inside and out, photos and follow-up on earlier findings. Recurring service requires a documented starting condition. The company also lists requested checks after storms or freezes and access for approved vendors. Ask whether your property is on its route and what an extra trip costs.</p>
+<a href="https://true-gritservices.com/property-watch">Checklists and rates ↗</a><a href="https://true-gritservices.com/service-areas">Service area ↗</a><a href="https://true-gritservices.com/vacation-rental-services">Extra visits ↗</a></article>
+<article><small>Norris Lake area · Seasonal visits</small>
+<h2>Lenz Cleaning</h2>
+<p>Lenz offers scheduled property watch, light cleaning, seasonal closing and reopening. Photo updates are available depending on the service. Ask which rooms are included, whether photos come with every visit and how soon the report arrives.</p>
+<a href="https://www.lenzcleaning.com/post/who-s-watching-your-vacation-home-when-you-re-away-a-guide-to-property-watch-services">Property care options ↗</a><a href="https://www.lenzcleaning.com/">Cleaning services ↗</a></article>
+<article><small>Campbell County · Arrival preparation</small>
+<h2>Norris Lake Concierge</h2>
+<p>The company lists property watch, domestic help and shopping to stock the home. Ask for separate prices for the visit and groceries. Confirm how often the home is checked and whether you get written updates.</p>
+<a href="https://norrislakelife.com/">Concierge services ↗</a></article>
+<aside><h2>What about the dock?</h2><p>A house report may end at the back door. Ask whether a dock photo is included and who handles adjustments when the lake level changes.</p><a href="../dock-care/index.html">Find dock care by area →</a></aside>
+<section class="plan" id="plan">
+<h2>Build a request for your home</h2>
+<p>Pick what matters to you. Copy the draft into your own message after choosing a provider. Nothing is sent or saved here.</p>
+<form class="finder" autocomplete="off" hidden>
+<label>Visit schedule <select id="schedule"><option>Monthly visits</option><option>Weekly visits</option><option>A single visit</option><option>A seasonal closing and reopening</option></select></label>
+<fieldset><legend>Questions to include</legend>
+<label><input type="checkbox" checked value="Can you send dated photos and list any areas you could not check?"> Visit report</label>
+<label><input type="checkbox" value="Can I request an extra visit after a storm or freeze, and how is that billed?"> Weather follow-up</label>
+<label><input type="checkbox" value="Can you meet a contractor I authorize and document the completed work?"> Contractor access</label>
+<label><input type="checkbox" value="Can you freshen the home and restock agreed items before arrival?"> Arrival preparation</label>
+<label><input type="checkbox" value="Is a dock photo included, or would I need a separate crew?"> Dock coverage</label>
+</fieldset>
+<label for="draft">Your request</label><textarea id="draft" readonly rows="7"></textarea>
+<div class="line"><button type="button" id="copy">Copy request</button><button type="reset">Reset</button></div><small role="status" id="copied"></small>
+</form>
+<p>For a first inquiry, share only the nearest town. Keep access codes, the exact address and dates the house will be empty out of the message.</p></section>
+<section class="sheet"><h2>Owner’s handoff checklist</h2>
+<ul><li>Agree on the areas to check, the visit schedule and what counts as an extra trip.</li>
+<li>Ask for a sample report showing the visit date, photos, skipped areas and items still open.</li>
+<li>Set a call order, a backup contact and a spending limit. Write down who can authorize a contractor.</li>
+<li>Agree on a secure way to grant and revoke access. Confirm how keys and photos are handled.</li>
+<li>Before returning, request a final update on open repairs, cleaning and dock arrangements.</li></ul>
+<button type="button" hidden id="print">Print checklist</button></section>
+<script>
+const form = document.querySelector('.finder')
+const schedule = document.querySelector('#schedule')
+const draft = document.querySelector('#draft')
+const statusText = document.querySelector('#copied')
+function compose() {
+  const asks = [...form.querySelectorAll('input:checked')].map(box => box.value)
+  draft.value = ['Do you serve homes near [town] on Norris Lake?', 'I’m interested in ' + schedule.value.toLowerCase() + '.', ...asks,
+   'Please quote the initial visit, travel and ongoing fees separately. How do you notify me before any additional work?'].join(' ')
+  statusText.textContent = ''
+}
+form.hidden = false
+form.onchange = compose
+form.onreset = () => setTimeout(compose, 0)
+form.onsubmit = event => event.preventDefault()
+compose()
+document.querySelector('#copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(draft.value)
+    statusText.textContent = 'Copied. Replace [town] before sending.'
+  } catch {
+    draft.focus()
+    draft.select()
+    statusText.textContent = 'Text selected. Use your device’s Copy command.'
+  }
+}
+const printButton = document.querySelector('#print')
+printButton.hidden = false
+printButton.onclick = () => window.print()
+</script>
+<p><small>Checked December 15, 2026 against provider websites. Confirm coverage, terms and current prices directly. No paid placement.</small></p>
+</main>
+<footer><small>Private preview · TN Service Guide by Knox Site Factory</small><a href="../index.html">All Norris Lake services →</a></footer>
+</body></html>

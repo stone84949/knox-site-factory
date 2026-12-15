@@ -1,13 +1,13 @@
 # TN Service Guide
 
-The source lives under _directory to stay separate from the existing Knox Pages website. Open site/index.html for a local preview. The lake hub links to dock care, adjustment costs, marinas, boat service and lifts.
+The source lives under _directory to stay separate from the existing Knox Pages website. Open site/index.html for a local preview. The lake hub links to home watch, visit costs, guest turnover, dock care, adjustment costs, marinas, boat service and lifts.
 
 Run python -B check.py with Playwright and Edge, or set TN_BROWSER=chrome for Chrome. Use python package.py preview.zip for an offline copy. Preview pages have noindex and block crawling. Neither setting controls access.
 
 ## Release
 
 - Review operator sources and confirm all links and prices. Request independent review and verify the release guard on the exact accepted source revision.
-- Run python package.py launch.zip --release-domain tnserviceguide.com. Check the 13 generated files, eight sitemap entries, canonical links and HTTPS. Publish only those files to stone84949/tn-service-guide. Preserve its CNAME, .nojekyll and public verification files. Keep the prior site revision available for rollback.
+- Run python package.py launch.zip --release-domain tnserviceguide.com. Check the 17 generated files, eleven sitemap entries, canonical links and HTTPS. Publish only those files to stone84949/tn-service-guide. Preserve its CNAME, .nojekyll and public verification files. Keep the prior site revision available for rollback.
 - Check town links and facility combinations on mobile and desktop. Submit only new or updated URLs to IndexNow. Keep crawler checks separate from actual search visits.
 
 ## Design checks for every new guide
