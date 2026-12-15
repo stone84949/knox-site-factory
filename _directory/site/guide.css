@@ -58,3 +58,10 @@ aside{border-left:4px solid #e9a640}
  article a{padding:11px 0}
  header a:last-child{font-size:15px}
 }
+
+.cost-link a,header a,footer a{display:inline-block;padding:11px 0}
+.cost-link a{font-weight:650}
+aside .line{margin:10px 0}
+aside input{width:6em;font:inherit;padding:9px;border:1px solid var(--ink);border-radius:4px;background:var(--paper);color:var(--ink)}
+output{display:block;border-top:1px solid #8aa697;padding-top:12px;font-weight:650}
+article p a{display:inline;margin:0;padding:0;font-size:inherit}

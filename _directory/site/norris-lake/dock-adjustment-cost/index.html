@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Norris Lake dock adjustment costs | Per visit vs. monthly</title>
+<meta name="description" content="Compare a $100 one-hour dock adjustment with a $140 monthly plan on Norris Lake, Tennessee. Check coverage, visit triggers and what to ask before booking.">
+<link rel="stylesheet" href="../../guide.css">
+</head><body>
+<header><a href="../../index.html" class="brand"><span>TN</span> Service Guide</a>
+<a href="../../about/index.html">How we check listings</a></header>
+<main>
+<section class="intro">
+<div><small class="location">Norris Lake, Tennessee</small><h1>How much does a dock adjustment cost?</h1>
+<p>We found a $100 one-hour visit and a $140 monthly plan. Which one costs less depends on your cove and how often the dock needs attention.</p></div>
+<img src="../../lake.svg" alt="" width="240" height="190"></section>
+<p><small>TN Service Guide · Prices checked December 15, 2026 · No paid placement</small></p>
+<article><h2>One visit or a recurring plan?</h2>
+<p><a href="https://www.norris-lake-dock-adj.com/book-online">Norris Lake Dock Adjustments</a> lists one hour for $100. Ask whether that covers travel, how much extra time costs and who decides when the next trip is needed.</p>
+<p><a href="https://tristardocks.com/boat-docks-norris-lake/dock-services/monthly-dock-adjusting-services/">TriStar</a> advertises $140 per month on the Clinch and Powell side only. Its stated trigger is a rise or fall of at least one foot. Confirm how often the crew checks water levels and whether the plan limits trips.</p>
+<p>For one month, one listed visit costs $40 less than the plan. Two separate one-hour visits total $200, or $60 more than the plan if both adjustments qualify and are included.</p>
+</article>
+<aside>
+<h2>Compare your season</h2>
+<p>Count the one-hour visits you expect over the entire period.</p>
+<div class="line"><label for="months">Months of coverage</label><input type="number" id="months" min="1" max="12" value="3"></div>
+<div class="line"><label for="visits">Total visits</label><input type="number" id="visits" min="0" max="100" value="4"></div>
+<p><output id="comparison" for="months visits" aria-live="polite">4 visits cost $400. The plan costs $420 for 3 months.</output></p>
+<small>Example only. Assumes the plan covers those visits and allows the selected term. Excludes travel, parts, repairs and extra time.</small>
+</aside>
+<article><h2>Do crews cover my part of Norris Lake?</h2>
+<p>For a dock near Sharps Chapel, <a href="https://norrisdockwatcher.com/contact-us">Norris Lake Dock Watchers</a> lists Union County along with Anderson, Campbell, Claiborne and Grainger. It offers <a href="https://norrisdockwatcher.com/services">seasonal adjustments</a>. Ask for a quote for your specific cove. A county listing alone cannot establish a crew’s route.</p>
+<p>On the Powell or Clinch side, ask TriStar about the monthly plan. Elsewhere, compare one-time or seasonal visits first.</p>
+<a href="../dock-care/index.html">Compare all three providers by area →</a></article>
+<article><h2>What if I’m away from the lake?</h2>
+<p>Choose Norris on <a href="https://www.tva.com/environment/lake-levels">TVA’s lake levels page</a> to check the reservoir level and forecast. A reservoir reading can’t tell you whether someone visited your dock.</p>
+<p>Ask the crew, “Who monitors the level, when do you come out, and will you send me a dated photo after each visit?” Get the answer and any travel fee in writing before comparing quotes.</p></article>
+</main>
+<footer><small>Private preview · TN Service Guide by Knox Site Factory</small><a href="../dock-care/index.html">Norris Lake dock care</a></footer>
+<script>
+const months = document.querySelector('#months')
+const visits = document.querySelector('#visits')
+const result = document.querySelector('#comparison')
+function compare() {
+  const m = months.valueAsNumber, n = visits.valueAsNumber
+  if (!Number.isInteger(m) || !Number.isInteger(n) || !months.validity.valid || !visits.validity.valid) {
+    result.textContent = 'Use whole numbers from 1 to 12 months and 0 to 100 visits.'
+    return
+  }
+  const single = 100 * n, plan = 140 * m
+  const diff = Math.abs(single - plan)
+  result.textContent = 'Visits $' + single + ' · Plan $' + plan + '. ' +
+    (diff === 0 ? 'Same cost.' : (single < plan ? 'Paying by visit' : 'The monthly plan') + ' costs $' + diff + ' less.')
+}
+months.oninput = visits.oninput = compare
+compare()
+</script></body></html>

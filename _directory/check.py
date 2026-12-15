@@ -35,6 +35,22 @@ with sync_playwright() as p:
                 assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'), (i,area,width)
                 if area=='arms' and i in (3,4):
                     assert '0 with stated coverage' in page.inner_text('#count')
+                if area in ('union','anderson','claiborne','campbell','grainger'):
+                    stated = page.locator('article:visible').filter(has_text='County listed')
+                    assert stated.count() == int(i in (0,1,4))
+                    if stated.count():
+                        assert stated.locator('h2').inner_text() == 'Norris Lake Dock Watchers'
+        page.click('.cost-link a')
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        if os.getenv('TN_SCREEN'):
+            page.screenshot(path=f"{os.environ['TN_SCREEN']}-cost-{width}.png",full_page=True)
+        for months, visits, expected in [('1','1','visit costs $40 less'),('1','2','plan costs $60 less'),
+                                         ('5','7','Same cost'),('0','1','whole numbers'),('3','1.5','whole numbers')]:
+            page.fill('#months',months)
+            page.fill('#visits',visits)
+            assert expected in page.inner_text('#comparison')
+        page.click('footer a')
+        assert page.locator('article').count()==3
         print(width,'navigation + 40 filters pass')
     # Exercise real URL state against an intercepted test origin, without a server.
     hosted = browser.new_page()

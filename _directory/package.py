@@ -11,8 +11,9 @@ args = parser.parse_args()
 root = Path(__file__).resolve().parent / 'site'
 files = {path.relative_to(root).as_posix():path.read_bytes()
          for path in root.rglob('*') if path.is_file()}
-assert set(files) == {'index.html','about/index.html','norris-lake/dock-care/index.html',
-                      'lake.svg','guide.css','robots.txt'}
+if set(files) != {'index.html','about/index.html','norris-lake/dock-care/index.html',
+                      'lake.svg','guide.css','robots.txt','norris-lake/dock-adjustment-cost/index.html'}:
+    raise ValueError('Unexpected site file set')
 if args.release_domain:
     base = 'https://' + args.release_domain + '/'
     urls = []
@@ -26,7 +27,10 @@ if args.release_domain:
         if page.count(marker) != 1 or 'Private preview · ' not in page:
             raise ValueError('Review template before packaging')
         page = page.replace(marker, f'<link rel="canonical" href="{url}">')
-        files[name] = page.replace('Private preview · ', '').encode()
+        # Publish the same clean paths we advertise in the sitemap.
+        page = page.replace('Private preview · ', '').replace('href="index.html"', 'href="/"')
+        page = page.replace('/index.html"', '/"').replace('/index.html?', '/?').replace('/index.html#', '/#')
+        files[name] = page.encode()
     entries = ''.join(f'<url><loc>{url}</loc></url>' for url in urls)
     files['sitemap.xml'] = f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{entries}</urlset>'.encode()
     files['robots.txt'] = f'User-agent: *\nAllow: /\nSitemap: {base}sitemap.xml\n'.encode()
