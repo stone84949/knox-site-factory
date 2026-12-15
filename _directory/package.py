@@ -12,7 +12,9 @@ root = Path(__file__).resolve().parent / 'site'
 files = {path.relative_to(root).as_posix():path.read_bytes()
          for path in root.rglob('*') if path.is_file()}
 if set(files) != {'index.html','about/index.html','norris-lake/dock-care/index.html',
-                      'lake.svg','guide.css','robots.txt','norris-lake/dock-adjustment-cost/index.html'}:
+                      'norris-lake/index.html','norris-lake/marinas/index.html',
+                      'norris-lake/boat-service/index.html','norris-lake/boat-lifts/index.html',
+                      'icon.svg','lake.svg','guide.css','robots.txt','norris-lake/dock-adjustment-cost/index.html'}:
     raise ValueError('Unexpected site file set')
 if args.release_domain:
     base = 'https://' + args.release_domain + '/'

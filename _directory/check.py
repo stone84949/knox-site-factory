@@ -6,13 +6,37 @@ import os
 root = Path(__file__).resolve().parent / 'site'
 assert 'Disallow: /' in (root / 'robots.txt').read_text()
 with sync_playwright() as p:
-    browser = p.chromium.launch(channel='msedge')
+    browser = p.chromium.launch(channel=os.getenv('TN_BROWSER','msedge'))
     for width in (360, 768, 1280):
         page = browser.new_page(viewport={'width': width, 'height': 900})
         page.goto((root / 'index.html').as_uri())
         assert page.locator("img").evaluate("im=>im.naturalWidth") > 0
         if os.getenv('TN_SCREEN'):
             page.screenshot(path=f"{os.environ['TN_SCREEN']}-{width}.png",full_page=True)
+        page.click('.hero a')
+        assert page.locator('.lakepaths a').count()==5
+        assert page.locator('.towns a').count()==5
+        if os.getenv('TN_SCREEN'):
+            page.screenshot(path=f"{os.environ['TN_SCREEN']}-hub-{width}.png",full_page=True)
+        for link in page.locator('.lakepaths a').evaluate_all('links=>links.map(a=>a.href)'):
+            page.goto(link)
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            assert page.locator('h1').count()==1
+            assert page.locator('.lake-home').count()==1
+        page.click('.lake-home')
+        page.locator('.towns a').nth(3).click()
+        assert page.locator('[data-town]:visible').count()==1
+        assert page.input_value('#town')=='New Tazewell'
+        page.click('button[type=reset]')
+        page.locator('[data-town]:visible').nth(4).wait_for()
+        page.check('input[value=launch]')
+        page.check('input[value=fuel]')
+        assert page.locator('[data-town]:visible h2').all_text_contents()==['Shanghai Resort','Flat Hollow Marina']
+        if os.getenv('TN_SCREEN'):
+            page.screenshot(path=f"{os.environ['TN_SCREEN']}-marinas-{width}.png",full_page=True)
+        page.select_option('#town','Maynardville')
+        assert page.locator('[data-town]:visible').count()==0 and 'No confirmed' in page.inner_text('#matches')
+        page.click('.brand')
         for selector in ['.hero a', 'header a:last-child', '.brand', '.route:first-child']:
             assert 'noindex' in page.locator('meta[name="robots"]').get_attribute('content')
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
@@ -78,4 +102,12 @@ with sync_playwright() as p:
     assert hosted.locator("article:visible").count() == 3
     assert hosted.input_value('#area') == 'all'
     print('Share links, reload, invalid filters and campaign preservation passed')
+    hosted.goto('https://guide.test/norris-lake/marinas/?need=fuel&need=launch&utm_source=qa')
+    hosted.select_option('#town','Speedwell')
+    hosted.reload()
+    assert hosted.locator('[data-town]:visible h2').all_text_contents()==['Flat Hollow Marina']
+    hosted.click('button[type=reset]')
+    hosted.locator('[data-town]:visible').nth(4).wait_for()
+    assert hosted.url.endswith('?utm_source=qa')
+    print('Marina filters, shared URLs, location links and empty states passed')
     browser.close()
