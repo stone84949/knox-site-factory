@@ -1,7 +1,76 @@
 """Assemble an offline zip. Never changes DNS, source files, or hosting."""
 import argparse
+import json
+import re
+from datetime import datetime
+from html import escape, unescape
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
+
+
+def text(fragment):
+    return unescape(re.sub(r'<[^>]+>', '', fragment)).strip()
+
+
+def checked_date(page):
+    """Only the visible 'checked' line may date a page."""
+    found = re.search(r'[Cc]hecked ([A-Z][a-z]+ \d{1,2}, \d{4})', page)
+    return datetime.strptime(found.group(1), '%B %d, %Y').date().isoformat() if found else None
+
+
+def listings(page):
+    """Operator listings only: an article named by a business, linked to its own site."""
+    found = []
+    for article in re.findall(r'<article\b.*?</article>', page, re.S):
+        name = re.search(r'<h2>(.*?)</h2>', article, re.S)
+        links = [link for link in re.findall(r'href="(https://[^"]+)"', article)
+                 if not link.startswith('https://www.google.com/maps')]
+        if not name or text(name.group(1)).endswith('?') or not links:
+            continue
+        business = {'@type': 'LocalBusiness', 'name': text(name.group(1)), 'url': unescape(links[0])}
+        address = re.search(r'class="address">(.*?)</p>', article, re.S)
+        if address:
+            business['address'] = text(address.group(1))
+        found.append(business)
+    return found
+
+
+def release_metadata(page, url, base):
+    title = text(re.search(r'<title>(.*?)</title>', page, re.S).group(1))
+    description = re.search(r'<meta name="description" content="([^"]*)"', page)
+    crumbs = [('TN Service Guide', base)]
+    if url not in (base, base + 'norris-lake/') and url.startswith(base + 'norris-lake/'):
+        crumbs.append(('Norris Lake', base + 'norris-lake/'))
+    if url != base:
+        crumbs.append((text(re.search(r'<h1>(.*?)</h1>', page, re.S).group(1)), url))
+    webpage = {'@type': 'WebPage', '@id': url, 'url': url, 'name': title,
+               'isPartOf': {'@id': base + '#website'}, 'breadcrumb': {'@id': url + '#breadcrumb'}}
+    if description:
+        webpage['description'] = unescape(description.group(1))
+    if checked_date(page):
+        webpage['dateModified'] = checked_date(page)
+    graph = [{'@type': 'WebSite', '@id': base + '#website', 'url': base, 'name': 'TN Service Guide',
+              'publisher': {'@type': 'Organization', 'name': 'Knox Site Factory'}},
+             webpage,
+             {'@type': 'BreadcrumbList', '@id': url + '#breadcrumb', 'itemListElement': [
+                 {'@type': 'ListItem', 'position': i, 'name': name, 'item': link}
+                 for i, (name, link) in enumerate(crumbs, 1)]}]
+    businesses = listings(page)
+    if businesses:
+        webpage['mainEntity'] = {'@id': url + '#listings'}
+        graph.append({'@type': 'ItemList', '@id': url + '#listings', 'itemListElement': [
+            {'@type': 'ListItem', 'position': i, 'item': business}
+            for i, business in enumerate(businesses, 1)]})
+    data = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False)
+    tags = [f'<meta property="og:type" content="website">',
+            f'<meta property="og:site_name" content="TN Service Guide">',
+            f'<meta property="og:title" content="{escape(title)}">',
+            f'<meta property="og:url" content="{url}">',
+            '<meta name="twitter:card" content="summary">']
+    if description:
+        tags.insert(3, f'<meta property="og:description" content="{description.group(1)}">')
+    tags.append('<script type="application/ld+json">' + data.replace('</', '<\\/') + '</script>')
+    return page.replace('</head>', '\n'.join(tags) + '\n</head>', 1)
 
 parser = argparse.ArgumentParser()
 parser.add_argument('output', type=Path)
@@ -20,6 +89,7 @@ if set(files) != {'index.html','about/index.html','norris-lake/dock-care/index.h
 if args.release_domain:
     base = 'https://' + args.release_domain + '/'
     urls = []
+    lastmod = {}
     for name in sorted(files):
         if not name.endswith('index.html'):
             continue
@@ -33,8 +103,11 @@ if args.release_domain:
         # Publish the same clean paths we advertise in the sitemap.
         page = page.replace('Private preview · ', '').replace('href="index.html"', 'href="/"')
         page = page.replace('/index.html"', '/"').replace('/index.html?', '/?').replace('/index.html#', '/#')
+        page = release_metadata(page, url, base)
+        lastmod[url] = checked_date(page)
         files[name] = page.encode()
-    entries = ''.join(f'<url><loc>{url}</loc></url>' for url in urls)
+    entries = ''.join(f'<url><loc>{url}</loc>' + (f'<lastmod>{lastmod[url]}</lastmod>' if lastmod[url] else '')
+                      + '</url>' for url in urls)
     files['sitemap.xml'] = f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{entries}</urlset>'.encode()
     files['robots.txt'] = f'User-agent: *\nAllow: /\nSitemap: {base}sitemap.xml\n'.encode()
 with ZipFile(args.output, 'x', ZIP_DEFLATED) as archive:
