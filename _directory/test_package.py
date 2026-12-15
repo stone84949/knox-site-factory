@@ -63,8 +63,19 @@ assert [b['name'] for b in businesses('norris-lake/boat-lifts/index.html')] == [
     'TriStar Renovations & Boat Docks', 'Volunteer Marine & Salvage', 'Lifetime Docks']
 # Listings without an address are organizations, not addressable places.
 assert all(b['@type'] == 'Organization' and 'address' not in b for b in businesses('norris-lake/boat-lifts/index.html'))
+# Provider names exclude editorial labels. The price explainer is not a second provider.
+for slug, names in {
+    'home-watch': ['True-Grit Services', 'Lenz Cleaning'],
+    'rental-turnover': ['Lenz Cleaning', 'True-Grit Services', 'Rent Norris Lake House', 'Norris Lake Villas'],
+    'home-watch-cost': ['True-Grit Services'],
+}.items():
+    entries = businesses(f'norris-lake/{slug}/index.html')
+    assert [item['name'] for item in entries] == names, slug
+    assert all(item['@type'] == 'Organization' and 'address' not in item for item in entries)
+    assert all(item['url'].startswith('https://') and not item['url'].startswith(base) for item in entries)
+    assert graphs[f'norris-lake/{slug}/index.html']['WebPage']['dateModified'] == '2026-12-15'
 # Unmarked articles (questions, policies, price notes) never become businesses.
-for unmarked in ('about/index.html', 'norris-lake/dock-adjustment-cost/index.html', 'norris-lake/home-watch-cost/index.html'):
+for unmarked in ('about/index.html', 'norris-lake/dock-adjustment-cost/index.html'):
     assert businesses(unmarked) == [], unmarked
 assert all('price' not in json.dumps(b).lower() for name in pages for b in businesses(name))
 
