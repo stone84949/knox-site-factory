@@ -47,8 +47,10 @@ def businesses(name):
     return [i['item'] for i in items]
 
 marinas = businesses('norris-lake/marinas/index.html')
-assert [m['name'] for m in marinas] == ['Sequoyah Marina', 'Shanghai Resort', 'Hickory Star Marina',
-                                        'Straight Creek Marina', 'Flat Hollow Marina']
+assert [m['name'] for m in marinas] == ['Sequoyah Marina', 'Waterside Marina', 'Shanghai Resort',
+    'Springs Dock & Resort', 'Whitman Hollow Marina', 'Hickory Star Marina', 'Straight Creek Marina',
+    'Norris Dam Marina', 'Mountain Lake Marina', 'Flat Hollow Marina']
+assert marinas[8]['address']['addressLocality'] == 'Rocky Top'
 assert marinas[0]['address'] == {'@type': 'PostalAddress', 'streetAddress': '336 Lakeview Lane',
                                  'addressLocality': 'Andersonville', 'addressRegion': 'TN', 'addressCountry': 'US'}
 assert all(m['@type'] == 'LocalBusiness' for m in marinas)

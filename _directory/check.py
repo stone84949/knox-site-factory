@@ -38,7 +38,7 @@ with sync_playwright() as p:
         page.click('.brand')
         page.click('.hero a')
         assert page.locator('.lakepaths a').count()==8
-        assert page.locator('.towns a').count()==5
+        assert page.locator('.towns a').count()==7
         if os.getenv('TN_SCREEN'):
             page.screenshot(path=f"{os.environ['TN_SCREEN']}-hub-{width}.png",full_page=True)
         for link in page.locator('.lakepaths a').evaluate_all('links=>links.map(a=>a.href)'):
@@ -58,7 +58,7 @@ with sync_playwright() as p:
         assert hickory.locator('a[href$=".pdf"]').count() == 1
         page.check('input[value=launch]')
         page.check('input[value=fuel]')
-        assert page.locator('[data-town]:visible h2').all_text_contents()==['Shanghai Resort','Flat Hollow Marina']
+        assert page.locator('[data-town]:visible h2').all_text_contents()==['Shanghai Resort','Springs Dock & Resort','Flat Hollow Marina']
         if os.getenv('TN_SCREEN'):
             page.screenshot(path=f"{os.environ['TN_SCREEN']}-marinas-{width}.png",full_page=True)
         page.select_option('#town','Maynardville')
