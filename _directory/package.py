@@ -13,24 +13,28 @@ def text(fragment):
 
 
 def checked_date(page):
-    """Only the visible 'checked' line may date a page."""
-    found = re.search(r'[Cc]hecked ([A-Z][a-z]+ \d{1,2}, \d{4})', page)
+    """Only the visible small-print 'checked' line may date a page (used as last verified)."""
+    found = re.search(r'<small>[^<]*\b[Cc]hecked ([A-Z][a-z]+ \d{1,2}, \d{4})', page)
     return datetime.strptime(found.group(1), '%B %d, %Y').date().isoformat() if found else None
 
 
 def listings(page):
-    """Operator listings only: an article named by a business, linked to its own site."""
+    """Only articles marked data-listing are operator listings; they must name and link the operator."""
     found = []
-    for article in re.findall(r'<article\b.*?</article>', page, re.S):
-        name = re.search(r'<h2>(.*?)</h2>', article, re.S)
+    for attrs, article in re.findall(r'<article\b([^>]*\bdata-listing\b[^>]*)>(.*?)</article>', page, re.S):
+        name = re.search(r'<h2\b[^>]*>(.*?)</h2>', article, re.S)
         links = [link for link in re.findall(r'href="(https://[^"]+)"', article)
                  if not link.startswith('https://www.google.com/maps')]
-        if not name or text(name.group(1)).endswith('?') or not links:
-            continue
-        business = {'@type': 'LocalBusiness', 'name': text(name.group(1)), 'url': unescape(links[0])}
+        if not name or not links:
+            raise ValueError('data-listing needs an h2 name and an operator link')
+        business = {'@type': 'Organization', 'name': text(name.group(1)), 'url': unescape(links[0])}
         address = re.search(r'class="address">(.*?)</p>', article, re.S)
         if address:
-            business['address'] = text(address.group(1))
+            # "336 Lakeview Lane, Andersonville, TN" -> street, town, state
+            street, town, state = [part.strip() for part in text(address.group(1)).rsplit(',', 2)]
+            business['@type'] = 'LocalBusiness'
+            business['address'] = {'@type': 'PostalAddress', 'streetAddress': street,
+                                   'addressLocality': town, 'addressRegion': state, 'addressCountry': 'US'}
         found.append(business)
     return found
 
@@ -103,8 +107,8 @@ if args.release_domain:
         # Publish the same clean paths we advertise in the sitemap.
         page = page.replace('Private preview · ', '').replace('href="index.html"', 'href="/"')
         page = page.replace('/index.html"', '/"').replace('/index.html?', '/?').replace('/index.html#', '/#')
-        page = release_metadata(page, url, base)
         lastmod[url] = checked_date(page)
+        page = release_metadata(page, url, base)
         files[name] = page.encode()
     entries = ''.join(f'<url><loc>{url}</loc>' + (f'<lastmod>{lastmod[url]}</lastmod>' if lastmod[url] else '')
                       + '</url>' for url in urls)

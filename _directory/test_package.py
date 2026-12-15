@@ -20,10 +20,11 @@ with tempfile.TemporaryDirectory() as tmp:
     for name in ZipFile(preview).namelist():
         if name.endswith('.html'):
             page = ZipFile(preview).read(name).decode()
-            assert 'ld+json' not in page and 'og:url' not in page, f'preview leaked metadata: {name}'
+            for leak in ('ld+json', 'og:', 'twitter:', 'canonical'):
+                assert leak not in page, f'preview leaked {leak}: {name}'
 
 pages = {name: page for name, page in files.items() if name.endswith('index.html')}
-assert len(pages) == 8
+assert len(pages) == 11
 graphs = {}
 for name, page in pages.items():
     url = base + name.removesuffix('index.html')
@@ -48,13 +49,21 @@ def businesses(name):
 marinas = businesses('norris-lake/marinas/index.html')
 assert [m['name'] for m in marinas] == ['Sequoyah Marina', 'Shanghai Resort', 'Hickory Star Marina',
                                         'Straight Creek Marina', 'Flat Hollow Marina']
-assert marinas[0]['address'] == '336 Lakeview Lane, Andersonville, TN'
+assert marinas[0]['address'] == {'@type': 'PostalAddress', 'streetAddress': '336 Lakeview Lane',
+                                 'addressLocality': 'Andersonville', 'addressRegion': 'TN', 'addressCountry': 'US'}
+assert all(m['@type'] == 'LocalBusiness' for m in marinas)
 assert all('google.com' not in m['url'] for m in marinas)
 assert marinas[0]['url'] == 'https://sequoyahmarina.com/amenities/'
 assert [b['name'] for b in businesses('norris-lake/boat-service/index.html')] == ['No Wake Marine', 'Aquaknox Marine']
 assert [b['name'] for b in businesses('norris-lake/dock-care/index.html')] == [
     'TriStar Renovations & Boat Docks', 'Norris Lake Dock Adjustments', 'Norris Lake Dock Watchers']
-assert businesses('norris-lake/dock-adjustment-cost/index.html') == []
+assert [b['name'] for b in businesses('norris-lake/boat-lifts/index.html')] == [
+    'TriStar Renovations & Boat Docks', 'Volunteer Marine & Salvage', 'Lifetime Docks']
+# Listings without an address are organizations, not addressable places.
+assert all(b['@type'] == 'Organization' and 'address' not in b for b in businesses('norris-lake/boat-lifts/index.html'))
+# Unmarked articles (questions, policies, price notes) never become businesses.
+for unmarked in ('about/index.html', 'norris-lake/dock-adjustment-cost/index.html', 'norris-lake/home-watch-cost/index.html'):
+    assert businesses(unmarked) == [], unmarked
 assert all('price' not in json.dumps(b).lower() for name in pages for b in businesses(name))
 
 # Dates come only from the visible "checked" line, never invented.
@@ -63,7 +72,7 @@ assert graphs['norris-lake/dock-care/index.html']['WebPage']['dateModified'] == 
 assert graphs['norris-lake/dock-adjustment-cost/index.html']['WebPage']['dateModified'] == '2026-12-15'
 assert 'dateModified' not in graphs['about/index.html']['WebPage']
 sitemap = files['sitemap.xml']
-assert sitemap.count('<url>') == 8
+assert sitemap.count('<url>') == 11
 assert '<loc>https://tnserviceguide.com/norris-lake/marinas/</loc><lastmod>2026-12-15</lastmod>' in sitemap
 assert '<loc>https://tnserviceguide.com/about/</loc></url>' in sitemap
-print('Release metadata: 8 pages, structured data, previews and sitemap dates pass')
+print('Release metadata: 11 pages, structured data, previews and sitemap dates pass')
