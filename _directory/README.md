@@ -1,15 +1,14 @@
 # TN Service Guide
 
-This standalone preview reuses the corrected Norris Lake listings from c0d236e. The underscore folder keeps it separate from the existing Knox Pages site. Only the contents of the site folder belong in the preview package. Open site/index.html directly on BEAST. No new dependencies or server.
+The source lives under _directory to stay separate from the existing Knox Pages website. Open site/index.html for a local preview. The lake hub links to dock care, adjustment costs, marinas, boat service and lifts.
 
-Run python -B check.py with existing Edge and Playwright. Create a fresh preview with python package.py preview.zip. The preview uses noindex and blocks crawling. These settings are not access controls. Keep it offline.
+Run python -B check.py with Playwright and Edge, or set TN_BROWSER=chrome for Chrome. Use python package.py preview.zip for an offline copy. Preview pages have noindex and block crawling. Neither setting controls access.
 
-## Before launch
+## Release
 
-- Josh authorized TNServiceGuide.com registration and launch on Dec 15, 2026. The earlier Decision Desk proposal is superseded. Recheck total, account ownership, availability and renewal settings at checkout. Record registration evidence separately. No permission to change the Knox domain.
-- Verify listing terms and coverage, the correction inbox, brand clearance and permission to launch. Obtain independent source acceptance and run the shared release guard. No analytics or referral capture is active.
-- Use a separate hosting project and the verified domain. Only after approval, package with python package.py launch.zip --release-domain tnserviceguide.com and review output. Verify HTTPS, canonical URLs, sitemap, links, mobile filters and crawl access. Roll back by reverting the dedicated host release, leaving Knox staging untouched.
-- Measure real search impressions, AI citations, visits and inquiries separately. Never treat crawls or preview tests as buyer traffic.
+- Review operator sources and confirm all links and prices. Request independent review and verify the release guard on the exact accepted source revision.
+- Run python package.py launch.zip --release-domain tnserviceguide.com. Check the 13 generated files, eight sitemap entries, canonical links and HTTPS. Publish only those files to stone84949/tn-service-guide. Preserve its CNAME, .nojekyll and public verification files. Keep the prior site revision available for rollback.
+- Check town links and facility combinations on mobile and desktop. Submit only new or updated URLs to IndexNow. Keep crawler checks separate from actual search visits.
 
 ## Design checks for every new guide
 
