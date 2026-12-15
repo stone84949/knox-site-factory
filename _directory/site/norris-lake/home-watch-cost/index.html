@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Norris Lake home watch costs | Seasonal visit calculator</title><meta name="description" content="Estimate a season of property watch visits on Norris Lake using published baseline, monthly and quarterly pricing from one local provider.">
+<link rel="stylesheet" href="../../guide.css">
+<link rel="icon" type="image/svg+xml" href="../../icon.svg">
+</head><body>
+<header><a href="../../index.html" class="brand"><span>TN</span> Service Guide</a>
+<a class="lake-home" href="../index.html">Norris Lake</a>
+<a href="../../about/index.html">How we check listings</a></header>
+<main class="owner">
+<section class="intro"><div><small class="location">Norris Lake · Homeowner guide</small>
+<h1>What will home watch cost?</h1><p>A new baseline and three monthly visits come to $586 at one provider’s posted rates. Build your own example below.</p></div><img src="../../cabin.svg" alt="" width="300" height="240"></section>
+
+<article><h2>What the price includes</h2><p><a href="https://true-gritservices.com/property-watch">True-Grit’s posted rates</a> list $199 for a baseline, $129 for each monthly visit and $175 for a detailed quarterly visit. These are one company’s rates. Other providers may package visits differently.</p>
+<p>A baseline records the home’s starting condition. If you already have documentation the provider accepts, ask whether you can skip that fee. The quarterly review adds more detail to the regular checks.</p></article>
+<aside id="budget"><h2>Price the visits you expect</h2>
+<p>Count visits, not months away. If a detailed visit replaces a monthly one, enter it only once.</p>
+<div class="line"><label for="regular">Monthly visits at $129</label><input id="regular" type="number" min="0" max="12" step="1" value="3"></div>
+<div class="line"><label for="detail">Detailed visits at $175</label><input id="detail" type="number" min="0" max="4" step="1" value="0"></div>
+<label class="baseline"><input type="checkbox" id="baseline" checked> Include a new $199 baseline</label>
+<output id="total" for="regular detail baseline" aria-live="polite">$586 estimated total</output>
+<p id="breakdown">$199 baseline + $387 monthly visits + $0 detailed visits</p>
+<small>Planning example only. Confirm the schedule, coverage, minimum commitment and travel charges. Extra visits, contractor costs, supplies and repairs are excluded.</small></aside>
+<article><h2>What can change the bill?</h2><p>True-Grit lists standalone support at $99 for the first on-site hour, then $75 per hour in 15-minute increments. Ask whether a weather check or meeting a repair crew counts as a separate visit. A photo of a pool or hot tub doesn’t cover cleaning or water treatment. True-Grit describes those limits on its <a href="https://true-gritservices.com/vacation-rental-services">property watch page</a>.</p>
+<p>Ask for a written quote using the same number of visits, reports and extra trips from each company. Confirm whether taxes and mileage are included.</p>
+<a href="../home-watch/index.html#plan">Build a request for quotes →</a><a href="../dock-adjustment-cost/index.html">Budget for dock work separately →</a></article>
+<script>
+const regular = document.querySelector('#regular'), detail = document.querySelector('#detail')
+const baseline = document.querySelector('#baseline'), total = document.querySelector('#total')
+const breakdown = document.querySelector('#breakdown')
+const money = n => '$' + n.toLocaleString('en-US')
+function estimate() {
+  if ([regular,detail].some(field => !Number.isInteger(field.valueAsNumber) || !field.validity.valid)) {
+    total.textContent = 'Enter 0–12 monthly visits and 0–4 detailed visits using whole numbers.'
+    breakdown.textContent = ''
+    return
+  }
+  const first = baseline.checked ? 199 : 0
+  const standard = regular.valueAsNumber * 129, detailed = detail.valueAsNumber * 175
+  total.textContent = money(first + standard + detailed) + ' estimated total'
+  breakdown.textContent = money(first) + ' baseline + ' + money(standard) + ' monthly visits + ' + money(detailed) + ' detailed visits'
+}
+document.querySelector('#budget').oninput = estimate
+estimate()
+</script>
+<p><small>Checked December 15, 2026 against provider websites. Confirm coverage, terms and current prices directly. No paid placement.</small></p>
+</main>
+<footer><small>Private preview · TN Service Guide by Knox Site Factory</small><a href="../index.html">All Norris Lake services →</a></footer>
+</body></html>

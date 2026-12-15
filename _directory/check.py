@@ -10,11 +10,34 @@ with sync_playwright() as p:
     for width in (360, 768, 1280):
         page = browser.new_page(viewport={'width': width, 'height': 900})
         page.goto((root / 'index.html').as_uri())
-        assert page.locator("img").evaluate("im=>im.naturalWidth") > 0
+        assert page.locator(".hero img").evaluate("im=>im.naturalWidth") > 0
         if os.getenv('TN_SCREEN'):
             page.screenshot(path=f"{os.environ['TN_SCREEN']}-{width}.png",full_page=True)
+        assert page.locator('.feature img').evaluate('im=>im.naturalWidth')>0
+        page.click('.feature a')
+        assert page.locator('article h2').all_text_contents()==['True-Grit Services','Lenz Cleaning']
+        assert 'dated photos' in page.input_value('#draft')
+        page.select_option('#schedule', index=2)
+        page.get_by_label('Contractor access').check()
+        assert 'a single visit' in page.input_value('#draft') and 'meet a contractor' in page.input_value('#draft')
+        page.click('button[type=reset]')
+        page.wait_for_function("!document.querySelector('#draft').value.includes('meet a contractor')")
+        page.emulate_media(media='print')
+        assert page.locator('.sheet').is_visible() and not page.locator('.plan').is_visible()
+        page.emulate_media(media='screen')
+        if os.getenv('TN_SCREEN'):
+            page.screenshot(path=f"{os.environ['TN_SCREEN']}-owner-{width}.png",full_page=True)
+        page.locator('.choices a').nth(1).click()
+        assert '$586' in page.inner_text('#total')
+        page.uncheck('#baseline')
+        assert '$387' in page.inner_text('#total')
+        for regular, detail, result in [('0','1','$175'), ('12','4','$2,248'), ('13','0','whole numbers'), ('1','5','whole numbers'), ('','1','whole numbers'), ('0.1','0','whole numbers')]:
+            page.fill('#regular',regular)
+            page.fill('#detail',detail)
+            assert result in page.inner_text('#total')
+        page.click('.brand')
         page.click('.hero a')
-        assert page.locator('.lakepaths a').count()==5
+        assert page.locator('.lakepaths a').count()==8
         assert page.locator('.towns a').count()==5
         if os.getenv('TN_SCREEN'):
             page.screenshot(path=f"{os.environ['TN_SCREEN']}-hub-{width}.png",full_page=True)
@@ -114,4 +137,19 @@ with sync_playwright() as p:
     hosted.locator('[data-town]:visible').nth(4).wait_for()
     assert hosted.url.endswith('?utm_source=qa')
     print('Marina filters, shared URLs, location links and empty states passed')
+    hosted.goto('https://guide.test/norris-lake/home-watch/')
+    hosted.wait_for_load_state('networkidle')
+    requests=[]
+    hosted.on('request', lambda request: requests.append(request.url))
+    hosted.evaluate('''Object.defineProperty(navigator, "clipboard", {value:{writeText: async text=>{window.copiedText=text}}})''')
+    hosted.get_by_label('Weather follow-up').check()
+    hosted.click('#copy')
+    assert hosted.evaluate('window.copiedText')==hosted.input_value('#draft')
+    assert 'storm' in hosted.input_value('#draft')
+    assert not requests, requests
+    hosted.evaluate("() => {navigator.clipboard.writeText=async()=>{throw Error('denied')}}")
+    hosted.click('#copy')
+    hosted.get_by_text('Text selected.',exact=False).wait_for()
+    assert not requests
+    print('Owner request, print, cost and clipboard checks passed')
     browser.close()
