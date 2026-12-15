@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Norris Lake dock adjustments | Compare service areas and plans</title>
+<style>
+*{box-sizing:border-box}body{max-width:850px;margin:0 auto;color:var(--foreground,#183b40);font:16px/1.48 var(--font-sans,system-ui)}
+header,nav,.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.line{justify-content:space-between}
+header{border-bottom:2px solid currentColor;padding:12px 0}header b,small{font:600 11px/1.5 var(--font-mono,monospace);text-transform:uppercase;letter-spacing:.08em}
+h1,h2,p{margin:0}h1{font:normal clamp(32px,6vw,49px)/1.04 Georgia,serif;letter-spacing:-.04em;margin:22px 0 10px}h2{font-size:18px;line-height:1.25}
+nav{margin:20px 0 12px;gap:6px}button,select{font:inherit;font-size:14px;min-height:42px;border:1px solid var(--border,#b5c7c5);color:inherit;border-radius:8px;background:transparent;padding:8px 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--foreground,#183b40);color:var(--background,#fff)}
+select{background:var(--card,#fff);max-width:100%}article{padding:16px 0;border-top:1px solid var(--border,#c6d4d1)}
+article p{font-size:15px;margin:6px 0}a{color:var(--foreground,#0b6267);text-underline-offset:3px;font-size:14px;font-weight:600}article a+a{margin-left:15px}
+aside{padding:16px;border-radius:var(--radius,12px);background:var(--secondary,#e6f2ee);margin:12px 0;font-size:15px}aside p{margin-top:4px}
+footer,#count{font-size:13px;opacity:.85}footer{padding:5px 0 14px}#count{padding:4px 0 10px}label{font-size:14px}strong{font-size:15px}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid var(--ring,#b57217)}
+</style></head>
+<body>
+<header><b>≈ &nbsp; Norris Lake &nbsp; / &nbsp; Tennessee</b><small>Knox · Private draft</small></header>
+<main>
+<h1>Who adjusts my dock<br>while I’m away?</h1>
+<p>Compare recurring visits, seasonal adjustments and repairs. Start with your part of the lake, then confirm your cove directly.</p>
+<nav aria-label="Type of work"><button aria-pressed="true" data-job="all">All services</button><button aria-pressed="false" data-job="adjust">Adjustments</button><button aria-pressed="false" data-job="monthly">Monthly plan</button><button aria-pressed="false" data-job="repair">Repairs</button><button aria-pressed="false" data-job="clean">Cleaning</button></nav>
+<div class="line"><label for="area">Where is the dock?</label><select id="area"><option value="all">Anywhere / unsure</option><option value="arms">Clinch or Powell side</option><option value="other">Elsewhere on the lake</option><option value="union">Union County</option><option value="anderson">Anderson County</option><option value="claiborne">Claiborne County</option></select></div>
+<p id="count" role="status"></p>
+<article data-jobs="adjust monthly repair clean" data-areas="arms">
+<div class="line"><h2>TriStar Renovations &amp; Boat Docks</h2><strong>$140 / month</strong></div>
+<p>The monthly plan covers the Clinch and Powell side only. A water level change of at least one foot triggers an adjustment. Cable work and pressure washing cost extra.</p>
+<a href="https://tristardocks.com/boat-docks-norris-lake/dock-services/monthly-dock-adjusting-services/">Monthly terms ↗</a><a href="https://tristardocks.com/boat-docks-norris-lake/dock-services/">Other work ↗</a></article>
+<article data-jobs="adjust repair" data-areas="">
+<div class="line"><h2>Norris Lake Dock Adjustments</h2><strong>$100 / one-hour visit</strong></div>
+<p>The booking page lists a one-hour adjustment. The crew also handles anchors, winches and gangways. A customer mentions emailed photos. Ask whether that’s included for your cove.</p>
+<a href="https://www.norris-lake-dock-adj.com/book-online">Visit price ↗</a><a href="https://www.norris-lake-dock-adj.com/services-4">Repairs ↗</a><a href="https://www.norris-lake-dock-adj.com/">Photo account ↗</a></article>
+<article data-jobs="adjust clean" data-areas="union anderson claiborne">
+<div class="line"><h2>Norris Lake Dock Watchers</h2><strong>Request a quote</strong></div>
+<p>Based in Sharps Chapel, the company lists Union, Anderson and Claiborne counties. Services include seasonal adjustments and dock or canopy cleaning. Ask about visit frequency.</p>
+<a href="https://norrisdockwatcher.com/services">Services ↗</a><a href="https://norrisdockwatcher.com/contact-us">Coverage ↗</a></article>
+<aside><b>Ask before you book</b><p id="ask">Do you cover my cove, what triggers a visit, and can you send a dated photo afterward? What’s the total with travel?</p></aside>
+</main>
+<footer>Checked December 14, 2026 against provider websites. Prices can change. No paid placement, confirmed availability or endorsement. This draft collects no personal information.</footer>
+<script>
+const area=document.querySelector('#area'), buttons=[...document.querySelectorAll('button')], cards=[...document.querySelectorAll('article')]
+let job='all'
+function update(){
+ let shown=0, explicit=0
+ for(const card of cards){
+  const fits=area.value==='all'||card.dataset.areas.split(' ').includes(area.value)
+  const outside=area.value==='other'&&card.dataset.areas==='arms'&&['monthly','adjust'].includes(job)
+  card.hidden=outside||(job!=='all'&&!card.dataset.jobs.split(' ').includes(job))
+  if(!card.hidden){shown++;if(fits)explicit++}
+  let hint=card.querySelector('small')
+  if(!hint){hint=document.createElement('small');card.prepend(hint)}
+  hint.textContent=area.value==='all'?'':fits?'Area listed · confirm your cove':area.value==='other'&&card.dataset.areas==='arms'?'Monthly plan excluded · ask about other work':'Exact area unconfirmed'
+ }
+ document.querySelector('#count').textContent=shown?shown+' listed '+(shown===1?'provider':'providers')+(area.value==='all'?' · Compare prices by visit type':' · '+explicit+' with stated coverage'):'No matching plan in these sources. Try all services or ask about individual visits.'
+ const place=area.value==='all'||area.value==='other'?'my cove':'my dock in the '+area.selectedOptions[0].textContent+' area'
+ document.querySelector('#ask').textContent='Do you cover '+place+'? '+({monthly:'What change triggers a visit? Are extra trips included?',repair:'Can you assess the repair and quote parts separately?',clean:'Does the quote include the canopy?',adjust:'Is this a single visit or a recurring service?',all:'What triggers a visit?'})[job]+' Can you send a dated photo afterward and quote the total with travel?'
+}
+buttons.forEach(b=>b.onclick=()=>{job=b.dataset.job;buttons.forEach(other=>other.setAttribute('aria-pressed',String(b===other)));update()})
+area.onchange=update
+update()
+</script></body></html>
