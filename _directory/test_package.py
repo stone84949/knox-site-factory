@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 assert leak not in page, f'preview leaked {leak}: {name}'
 
 pages = {name: page for name, page in files.items() if name.endswith('index.html')}
-assert len(pages) == 24
+assert len(pages) == 28
 graphs = {}
 for name, page in pages.items():
     url = base + name.removesuffix('index.html')
@@ -74,7 +74,8 @@ for slug, first in {
     'maynardville': 'Hickory Star Marina', 'sharps-chapel': 'Sunset Bay Property Owners Association',
     'speedwell': 'Flat Hollow Marina', 'jacksboro': 'Indian River Marina',
     'rocky-top': 'Mountain Lake Marina', 'new-tazewell': 'Straight Creek Marina',
-    'norris': 'Norris Dam Marina',
+    'norris': 'Norris Dam Marina', 'caryville': 'Twin Cove Resort & Marina',
+    'clinton': 'Weekend RV Center', 'harrogate': 'Lenz Cleaning', 'tazewell': 'Tazewell Storage LLC',
 }.items():
     name = f'norris-lake/{slug}/index.html'
     assert f'href="{slug}/"' in pages['norris-lake/index.html']
@@ -88,7 +89,7 @@ assert 'different annual launch prices' in pages['norris-lake/maynardville/index
 marinas = businesses('norris-lake/marinas/index.html')
 assert [m['name'] for m in marinas] == ['Sequoyah Marina', 'Waterside Marina', 'Shanghai Resort',
     'Springs Dock & Resort', 'Whitman Hollow Marina', 'Hickory Star Marina', 'Straight Creek Marina',
-    'Norris Dam Marina', 'Mountain Lake Marina', 'Flat Hollow Marina', 'Indian River Marina']
+    'Norris Dam Marina', 'Mountain Lake Marina', 'Flat Hollow Marina', 'Indian River Marina', 'Twin Cove Resort & Marina']
 assert marinas[8]['address']['addressLocality'] == 'Rocky Top'
 assert marinas[0]['address'] == {'@type': 'PostalAddress', 'streetAddress': '336 Lakeview Lane',
                                  'addressLocality': 'Andersonville', 'addressRegion': 'TN', 'addressCountry': 'US'}
@@ -128,7 +129,7 @@ assert graphs['norris-lake/dock-care/index.html']['WebPage']['dateModified'] == 
 assert graphs['norris-lake/dock-adjustment-cost/index.html']['WebPage']['dateModified'] == '2026-12-15'
 assert 'dateModified' not in graphs['about/index.html']['WebPage']
 sitemap = files['sitemap.xml']
-assert sitemap.count('<url>') == 24
+assert sitemap.count('<url>') == 28
 assert '<loc>https://tnserviceguide.com/norris-lake/marinas/</loc><lastmod>2026-12-15</lastmod>' in sitemap
 assert '<loc>https://tnserviceguide.com/about/</loc></url>' in sitemap
-print('Release metadata: 24 pages, structured data, previews and sitemap dates pass')
+print('Release metadata: 28 pages, structured data, previews and sitemap dates pass')
