@@ -37,7 +37,7 @@ with sync_playwright() as p:
             assert result in page.inner_text('#total')
         page.click('.brand')
         page.click('.hero a')
-        assert page.locator('.lakepaths a').count()==8
+        assert page.locator('.lakepaths a').count()==12
         assert page.locator('.towns a').count()==7
         if os.getenv('TN_SCREEN'):
             page.screenshot(path=f"{os.environ['TN_SCREEN']}-hub-{width}.png",full_page=True)

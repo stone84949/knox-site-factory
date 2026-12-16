@@ -14,6 +14,20 @@ with tempfile.TemporaryDirectory() as tmp:
     subprocess.run([sys.executable, '-B', str(here / 'package.py'), str(out),
                     '--release-domain', 'tnserviceguide.com'], check=True, capture_output=True)
     files = {name: ZipFile(out).read(name).decode() for name in ZipFile(out).namelist()}
+    assert all('goatcounter.com' not in body for body in files.values())
+    measured = Path(tmp) / 'measured.zip'
+    command = [sys.executable, '-B', str(here / 'package.py'), str(measured), '--goatcounter']
+    for flags in (['example'], ['example.invalid', '--release-domain', 'tnserviceguide.com']):
+        assert subprocess.run(command + flags, capture_output=True).returncode != 0
+    subprocess.run(command + ['example', '--release-domain', 'tnserviceguide.com'], check=True, capture_output=True)
+    with ZipFile(measured) as archive:
+        for name in files:
+            if name.endswith('.html'):
+                body = archive.read(name).decode()
+                assert body.count('https://example.goatcounter.com/count') == 1
+                assert "set('p', '/" + name.removesuffix('index.html') + "')" in body
+                assert 'location.search' not in body.split('const target = new URL')[-1]
+        assert 'GoatCounter counts' in archive.read('about/index.html').decode()
     preview = Path(tmp) / 'preview.zip'
     subprocess.run([sys.executable, '-B', str(here / 'package.py'), str(preview)],
                    check=True, capture_output=True)
@@ -24,7 +38,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 assert leak not in page, f'preview leaked {leak}: {name}'
 
 pages = {name: page for name, page in files.items() if name.endswith('index.html')}
-assert len(pages) == 11
+assert len(pages) == 15
 graphs = {}
 for name, page in pages.items():
     url = base + name.removesuffix('index.html')
@@ -65,6 +79,10 @@ assert [b['name'] for b in businesses('norris-lake/boat-lifts/index.html')] == [
 assert all(b['@type'] == 'Organization' and 'address' not in b for b in businesses('norris-lake/boat-lifts/index.html'))
 # Provider names exclude editorial labels. The price explainer is not a second provider.
 for slug, names in {
+    'storm-checks': ['Lenz Cleaning'],
+    'landscaping': ['Reward Landscaping'],
+    'boat-detailing': ['Norris Lake Pressure Washing', 'Knoxville Boat Detail LLC'],
+    'boat-storage': ['Anchor Outdoors', 'Water’s Edge Boat & RV Storage'],
     'home-watch': ['True-Grit Services', 'Lenz Cleaning'],
     'rental-turnover': ['Lenz Cleaning', 'True-Grit Services', 'Rent Norris Lake House', 'Norris Lake Villas'],
     'home-watch-cost': ['True-Grit Services'],
@@ -85,7 +103,7 @@ assert graphs['norris-lake/dock-care/index.html']['WebPage']['dateModified'] == 
 assert graphs['norris-lake/dock-adjustment-cost/index.html']['WebPage']['dateModified'] == '2026-12-15'
 assert 'dateModified' not in graphs['about/index.html']['WebPage']
 sitemap = files['sitemap.xml']
-assert sitemap.count('<url>') == 11
+assert sitemap.count('<url>') == 15
 assert '<loc>https://tnserviceguide.com/norris-lake/marinas/</loc><lastmod>2026-12-15</lastmod>' in sitemap
 assert '<loc>https://tnserviceguide.com/about/</loc></url>' in sitemap
-print('Release metadata: 11 pages, structured data, previews and sitemap dates pass')
+print('Release metadata: 15 pages, structured data, previews and sitemap dates pass')

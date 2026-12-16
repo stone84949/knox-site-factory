@@ -8,8 +8,14 @@ Run python -B check.py with Playwright and Edge, or set TN_BROWSER=chrome for Ch
 
 - Review operator sources and confirm all links and prices. Request independent review and verify the release guard on the exact accepted source revision.
 - Run python -B test_package.py. Release packaging adds schema.org data (site, page, breadcrumbs and operator listings), link-preview tags and sitemap lastmod taken only from each page's small-print "checked" date, which means last verified. Only articles marked data-listing become business entries; each needs an h2 name and the operator's link. Previews get none of these.
-- Run python package.py launch.zip --release-domain tnserviceguide.com. Check the 17 generated files, eleven sitemap entries, canonical links and HTTPS. Publish only those files to stone84949/tn-service-guide. Preserve its CNAME, .nojekyll and public verification files. Keep the prior site revision available for rollback.
+- Run python package.py launch.zip --release-domain tnserviceguide.com. Check the 21 generated files, fifteen sitemap entries, canonical links and HTTPS. Publish only those files to stone84949/tn-service-guide. Preserve its CNAME, .nojekyll and public verification files. Keep the prior site revision available for rollback.
 - Check town links and facility combinations on mobile and desktop. Submit only new or updated URLs to IndexNow. Keep crawler checks separate from actual search visits.
+
+## Visitor counts and inbox
+
+Only after confirming the account in the owner dashboard, add --goatcounter ACCOUNT to the approved release command. Without that flag there is no tracking. Check a sample visit in the private dashboard before relying on totals. Compare only the page path and referring site. Missing referrals remain unknown. Repackage without the flag to remove measurement.
+
+The two About links prefill separate subjects. Apply the matching Gmail label manually. Confirm consent before forwarding any request. Never collect entry codes or dates away.
 
 ## Design checks for every new guide
 
