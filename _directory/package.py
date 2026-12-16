@@ -80,7 +80,11 @@ parser = argparse.ArgumentParser()
 parser.add_argument('output', type=Path)
 parser.add_argument('--release-domain', choices=['tnserviceguide.com'],
                     help='Only after registration, launch approval and release guard.')
+parser.add_argument('--goatcounter', help='Verified account name for an approved release only')
 args = parser.parse_args()
+if args.goatcounter is not None and (not args.release_domain or
+        not re.fullmatch(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?', args.goatcounter)):
+    parser.error('A release and a valid GoatCounter site name are required')
 root = Path(__file__).resolve().parent / 'site'
 files = {path.relative_to(root).as_posix():path.read_bytes()
          for path in root.rglob('*') if path.is_file()}
@@ -91,6 +95,8 @@ if set(files) != {'index.html','about/index.html','norris-lake/dock-care/index.h
                       'norris-lake/speedwell/index.html',
                       'norris-lake/boat-service/index.html','norris-lake/boat-lifts/index.html',
                       'norris-lake/home-watch/index.html','norris-lake/home-watch-cost/index.html',
+                      'norris-lake/storm-checks/index.html','norris-lake/landscaping/index.html',
+                      'norris-lake/boat-detailing/index.html','norris-lake/boat-storage/index.html',
                       'norris-lake/rental-turnover/index.html','cabin.svg','icon.svg','lake.svg','guide.css','robots.txt','norris-lake/dock-adjustment-cost/index.html'}:
     raise ValueError('Unexpected site file set')
 if args.release_domain:
@@ -112,6 +118,28 @@ if args.release_domain:
         page = page.replace('/index.html"', '/"').replace('/index.html?', '/?').replace('/index.html#', '/#')
         lastmod[url] = checked_date(page)
         page = release_metadata(page, url, base)
+        if args.goatcounter:
+            # Use only the known sitemap path. Never read the visit URL or form values.
+            path = '/' + name.removesuffix('index.html')
+            counter = '''<script>
+(() => {
+  if (navigator.doNotTrack === '1' || navigator.globalPrivacyControl) return
+  const target = new URL('https://ACCOUNT.goatcounter.com/count')
+  target.searchParams.set('p', 'PAGE_PATH')
+  target.searchParams.set('rnd', Math.random())
+  if (document.referrer) {
+    const source = new URL(document.referrer)
+    if (['http:', 'https:'].includes(source.protocol) && source.hostname !== location.hostname)
+      target.searchParams.set('r', source.protocol + '//' + source.hostname + '/')
+  }
+  const pixel = new Image()
+  pixel.referrerPolicy = 'no-referrer'
+  pixel.src = target.href
+})()
+</script>'''.replace('ACCOUNT', args.goatcounter).replace('PAGE_PATH', path)
+            page = page.replace('</body>', counter + '</body>')
+            if name == 'about/index.html':
+                page = page.replace('Filters run on your device.', 'GoatCounter counts page views and referring sites when available. We send the page path and referring hostname without search terms or form entries. Filters run on your device.')
         files[name] = page.encode()
     entries = ''.join(f'<url><loc>{url}</loc>' + (f'<lastmod>{lastmod[url]}</lastmod>' if lastmod[url] else '')
                       + '</url>' for url in urls)
