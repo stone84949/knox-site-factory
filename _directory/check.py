@@ -36,7 +36,19 @@ with sync_playwright() as p:
             page.fill('#detail',detail)
             assert result in page.inner_text('#total')
         page.click('.brand')
-        page.click('.hero a')
+        page.get_by_role('link', name='Explore Douglas Lake').click()
+        assert page.locator('.towns a').count() == 4
+        for town in ('Dandridge','Newport','Sevierville','White Pine'):
+            page.locator('.towns').get_by_text(town, exact=True).click()
+            assert town in page.inner_text('h1'), town
+            assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            assert page.locator('article a[href^="https://"]').count()==2
+            if os.getenv('TN_SCREEN'):
+                page.screenshot(path=f"{os.environ['TN_SCREEN']}-{town}-{width}.png")
+            page.click('.lake-home')
+            assert 'Douglas Lake' in page.inner_text('h1')
+        page.click('.brand')
+        page.get_by_role('link', name='Explore Norris Lake').click()
         assert page.locator('.lakepaths a').count()==12
         assert page.locator('.towns a').count()==13
         if os.getenv('TN_SCREEN'):

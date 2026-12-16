@@ -1,6 +1,6 @@
 # TN Service Guide
 
-The source lives under _directory to stay separate from the existing Knox Pages website. Open site/index.html for a local preview. The lake hub connects twelve service guides and thirteen town guides. Only towns with a listed marina link to a filtered result.
+The source lives under _directory to stay separate from the existing Knox Pages website. Open site/index.html for a local preview. Douglas Lake has a separate hub and four town guides. The Norris Lake hub connects twelve service guides and thirteen town guides. Only towns with a listed marina link to a filtered result.
 
 Run python -B check.py with Playwright and Edge, or set TN_BROWSER=chrome for Chrome. Use python package.py preview.zip for an offline copy. Preview pages have noindex and block crawling. Neither setting controls access.
 
@@ -8,7 +8,7 @@ Run python -B check.py with Playwright and Edge, or set TN_BROWSER=chrome for Ch
 
 - Review operator sources and confirm all links and prices. Request independent review and verify the release guard on the exact accepted source revision.
 - Run python -B test_package.py. Release packaging adds schema.org data (site, page, breadcrumbs and operator listings), link-preview tags and sitemap lastmod taken only from each page's small-print "checked" date, which means last verified. Only articles marked data-listing become business entries; each needs an h2 name and the operator's link. Previews get none of these.
-- Run python package.py launch.zip --release-domain tnserviceguide.com. Check the 34 generated files, twenty-eight sitemap entries, canonical links and HTTPS. Publish only those files to stone84949/tn-service-guide. Preserve its CNAME, .nojekyll and public verification files. Keep the prior site revision available for rollback.
+- Run python package.py launch.zip --release-domain tnserviceguide.com. Check the 39 generated files, thirty-three sitemap entries, canonical links and HTTPS. Publish only those files to stone84949/tn-service-guide. Preserve its CNAME, .nojekyll and public verification files. Keep the prior site revision available for rollback.
 - Check town links and facility combinations on mobile and desktop. Submit only new or updated URLs to IndexNow. Keep crawler checks separate from actual search visits.
 
 ## Visitor counts and inbox

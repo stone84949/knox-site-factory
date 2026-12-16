@@ -43,8 +43,9 @@ def release_metadata(page, url, base):
     title = text(re.search(r'<title>(.*?)</title>', page, re.S).group(1))
     description = re.search(r'<meta name="description" content="([^"]*)"', page)
     crumbs = [('TN Service Guide', base)]
-    if url not in (base, base + 'norris-lake/') and url.startswith(base + 'norris-lake/'):
-        crumbs.append(('Norris Lake', base + 'norris-lake/'))
+    for slug, lake in [('norris-lake/', 'Norris Lake'), ('douglas-lake/', 'Douglas Lake')]:
+        if url.startswith(base + slug) and url != base + slug:
+            crumbs.append((lake, base + slug))
     if url != base:
         crumbs.append((text(re.search(r'<h1>(.*?)</h1>', page, re.S).group(1)), url))
     webpage = {'@type': 'WebPage', '@id': url, 'url': url, 'name': title,
@@ -90,6 +91,9 @@ files = {path.relative_to(root).as_posix():path.read_bytes()
          for path in root.rglob('*') if path.is_file()}
 if set(files) != {'index.html','about/index.html','norris-lake/dock-care/index.html',
                       'norris-lake/index.html','norris-lake/marinas/index.html',
+                      'douglas-lake/index.html','douglas-lake/dandridge/index.html',
+                      'douglas-lake/newport/index.html','douglas-lake/white-pine/index.html',
+                      'douglas-lake/sevierville/index.html',
                       'norris-lake/andersonville/index.html','norris-lake/lafollette/index.html',
                       'norris-lake/maynardville/index.html','norris-lake/sharps-chapel/index.html',
                       'norris-lake/speedwell/index.html','norris-lake/jacksboro/index.html',

@@ -39,7 +39,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 assert leak not in page, f'preview leaked {leak}: {name}'
 
 pages = {name: page for name, page in files.items() if name.endswith('index.html')}
-assert len(pages) == 28
+assert len(pages) == 33
 graphs = {}
 for name, page in pages.items():
     url = base + name.removesuffix('index.html')
@@ -86,6 +86,18 @@ for slug, first in {
     assert 'index.html' not in pages[name]
 assert 'reserved' in pages['norris-lake/sharps-chapel/index.html'] or 'reserves' in pages['norris-lake/sharps-chapel/index.html']
 assert 'different annual launch prices' in pages['norris-lake/maynardville/index.html']
+for town, providers in {
+    'dandridge': ['Lighthouse Pointe Marina'],
+    'newport': ['Funny Farm RV & Tiny Home Park', 'USA Storage Solutions'],
+    'sevierville': ['Lakeside RV Resort & Marina', 'Sevierville Boat and RV Storage'],
+    'white-pine': ['White Pine Storage'],
+}.items():
+    path = f'douglas-lake/{town}/index.html'
+    assert [b['name'] for b in businesses(path)] == providers
+    crumbs = graphs[path]['BreadcrumbList']['itemListElement']
+    assert crumbs[1]['item'] == base + 'douglas-lake/'
+    assert f'href="{town}/"' in pages['douglas-lake/index.html']
+    assert f'<loc>{base}douglas-lake/{town}/</loc>' in files['sitemap.xml']
 marinas = businesses('norris-lake/marinas/index.html')
 assert [m['name'] for m in marinas] == ['Sequoyah Marina', 'Waterside Marina', 'Shanghai Resort',
     'Springs Dock & Resort', 'Whitman Hollow Marina', 'Hickory Star Marina', 'Straight Creek Marina',
@@ -129,7 +141,7 @@ assert graphs['norris-lake/dock-care/index.html']['WebPage']['dateModified'] == 
 assert graphs['norris-lake/dock-adjustment-cost/index.html']['WebPage']['dateModified'] == '2026-12-15'
 assert 'dateModified' not in graphs['about/index.html']['WebPage']
 sitemap = files['sitemap.xml']
-assert sitemap.count('<url>') == 28
+assert sitemap.count('<url>') == 33
 assert '<loc>https://tnserviceguide.com/norris-lake/marinas/</loc><lastmod>2026-12-15</lastmod>' in sitemap
 assert '<loc>https://tnserviceguide.com/about/</loc></url>' in sitemap
-print('Release metadata: 28 pages, structured data, previews and sitemap dates pass')
+print('Release metadata: 33 pages, structured data, previews and sitemap dates pass')
