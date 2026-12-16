@@ -38,7 +38,7 @@ with sync_playwright() as p:
         page.click('.brand')
         page.click('.hero a')
         assert page.locator('.lakepaths a').count()==12
-        assert page.locator('.towns a').count()==8
+        assert page.locator('.towns a').count()==9
         if os.getenv('TN_SCREEN'):
             page.screenshot(path=f"{os.environ['TN_SCREEN']}-hub-{width}.png",full_page=True)
         for link in page.locator('.lakepaths a').evaluate_all('links=>links.map(a=>a.href)'):
@@ -47,9 +47,9 @@ with sync_playwright() as p:
             assert page.locator('h1').count()==1
             assert page.locator('.lake-home').count()==1
         page.click('.lake-home')
-        for town in ('Andersonville','LaFollette','Maynardville','Sharps Chapel','Speedwell'):
+        for town in ('Andersonville','LaFollette','Maynardville','Sharps Chapel','Speedwell','Rocky Top','Norris','Jacksboro','New Tazewell'):
             page.locator('.towns a').filter(has_text=town).click()
-            assert town in page.inner_text('h1')
+            assert town in page.inner_text('h1'), town
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             assert page.locator('article[data-listing]').count() >= 2
             if os.getenv('TN_SCREEN'):
@@ -59,6 +59,7 @@ with sync_playwright() as p:
             assert page.locator('[data-town]:visible').count() > 0
             page.click('.lake-home')
         page.locator('.towns a').filter(has_text='New Tazewell').click()
+        page.locator('main a[href^="../marinas/"]').click()
         assert page.locator('[data-town]:visible').count()==1
         assert page.input_value('#town')=='New Tazewell'
         page.click('button[type=reset]')
