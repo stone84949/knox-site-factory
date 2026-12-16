@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 assert leak not in page, f'preview leaked {leak}: {name}'
 
 pages = {name: page for name, page in files.items() if name.endswith('index.html')}
-assert len(pages) == 11
+assert len(pages) == 16
 graphs = {}
 for name, page in pages.items():
     url = base + name.removesuffix('index.html')
@@ -46,6 +46,20 @@ def businesses(name):
     items = graphs[name].get('ItemList', {}).get('itemListElement', [])
     return [i['item'] for i in items]
 
+for slug, first in {
+    'andersonville': 'Sequoyah Marina', 'lafollette': 'Shanghai Resort',
+    'maynardville': 'Hickory Star Marina', 'sharps-chapel': 'Sunset Bay Property Owners Association',
+    'speedwell': 'Flat Hollow Marina',
+}.items():
+    name = f'norris-lake/{slug}/index.html'
+    assert f'href="{slug}/"' in pages['norris-lake/index.html']
+    assert businesses(name)[0]['name'] == first
+    assert graphs[name]['WebPage']['dateModified'] == '2026-12-15'
+    assert f'<loc>{base}norris-lake/{slug}/</loc>' in files['sitemap.xml']
+    assert all(b['url'].startswith('https://') and '.pdf' not in b['url'] for b in businesses(name))
+    assert 'index.html' not in pages[name]
+assert 'reserved' in pages['norris-lake/sharps-chapel/index.html'] or 'reserves' in pages['norris-lake/sharps-chapel/index.html']
+assert 'different annual launch prices' in pages['norris-lake/maynardville/index.html']
 marinas = businesses('norris-lake/marinas/index.html')
 assert [m['name'] for m in marinas] == ['Sequoyah Marina', 'Waterside Marina', 'Shanghai Resort',
     'Springs Dock & Resort', 'Whitman Hollow Marina', 'Hickory Star Marina', 'Straight Creek Marina',
@@ -85,7 +99,7 @@ assert graphs['norris-lake/dock-care/index.html']['WebPage']['dateModified'] == 
 assert graphs['norris-lake/dock-adjustment-cost/index.html']['WebPage']['dateModified'] == '2026-12-15'
 assert 'dateModified' not in graphs['about/index.html']['WebPage']
 sitemap = files['sitemap.xml']
-assert sitemap.count('<url>') == 11
+assert sitemap.count('<url>') == 16
 assert '<loc>https://tnserviceguide.com/norris-lake/marinas/</loc><lastmod>2026-12-15</lastmod>' in sitemap
 assert '<loc>https://tnserviceguide.com/about/</loc></url>' in sitemap
-print('Release metadata: 11 pages, structured data, previews and sitemap dates pass')
+print('Release metadata: 16 pages, structured data, previews and sitemap dates pass')

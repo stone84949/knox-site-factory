@@ -86,6 +86,9 @@ files = {path.relative_to(root).as_posix():path.read_bytes()
          for path in root.rglob('*') if path.is_file()}
 if set(files) != {'index.html','about/index.html','norris-lake/dock-care/index.html',
                       'norris-lake/index.html','norris-lake/marinas/index.html',
+                      'norris-lake/andersonville/index.html','norris-lake/lafollette/index.html',
+                      'norris-lake/maynardville/index.html','norris-lake/sharps-chapel/index.html',
+                      'norris-lake/speedwell/index.html',
                       'norris-lake/boat-service/index.html','norris-lake/boat-lifts/index.html',
                       'norris-lake/home-watch/index.html','norris-lake/home-watch-cost/index.html',
                       'norris-lake/rental-turnover/index.html','cabin.svg','icon.svg','lake.svg','guide.css','robots.txt','norris-lake/dock-adjustment-cost/index.html'}:
