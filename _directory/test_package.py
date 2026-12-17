@@ -5,7 +5,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import parse_qs, urljoin, urlsplit
 from zipfile import ZipFile
 
 here = Path(__file__).resolve().parent
@@ -40,6 +40,19 @@ with tempfile.TemporaryDirectory() as tmp:
 
 pages = {name: page for name, page in files.items() if name.endswith('index.html')}
 assert len(pages) == 33
+# A fixed page label survives email forwarding without attaching visitor data.
+inquiries = {'home-watch': 'Home watch', 'home-watch-cost': 'Home watch cost',
+             'rental-turnover': 'Rental turnover'}
+assert {name for name, html in pages.items() if 'mailto:' in html} == {
+    'about/index.html', *(f'norris-lake/{slug}/index.html' for slug in inquiries)}
+for slug, label in inquiries.items():
+    html = pages[f'norris-lake/{slug}/index.html']
+    link, = re.findall(r'href="(mailto:[^"]+)"', html)
+    mail = urlsplit(link)
+    assert mail.path == 'hello@knoxsitefactory.com' and not mail.fragment
+    assert parse_qs(mail.query, keep_blank_values=True, strict_parsing=True) == {
+        'subject': ['TN Guide - Homeowners - Norris Lake - ' + label]}
+    assert 'ask before sharing' in html and 'access codes' in html
 graphs = {}
 for name, page in pages.items():
     url = base + name.removesuffix('index.html')

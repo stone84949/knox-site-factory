@@ -127,7 +127,13 @@ with sync_playwright() as p:
             assert expected in page.inner_text('#comparison')
         page.click('footer a')
         assert page.locator('article').count()==3
-        print(width,'navigation + 40 filters pass')
+        for slug in ('home-watch', 'home-watch-cost', 'rental-turnover'):
+            page.goto((root / 'norris-lake' / slug / 'index.html').as_uri() + '?note=private')
+            link = page.locator('aside[data-inquiry] a')
+            assert link.is_visible() and 'private' not in link.get_attribute('href')
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            assert page.locator('article[data-listing] a').count() > 0
+        print(width,'navigation, 40 filters and three inquiry links pass')
     # Exercise real URL state against an intercepted test origin, without a server.
     hosted = browser.new_page()
     def fixture(route):

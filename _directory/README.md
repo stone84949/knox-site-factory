@@ -20,3 +20,11 @@ The two About links prefill separate subjects. Apply the matching Gmail label ma
 ## Design checks for every new guide
 
 Use the same cream paper, forest green, amber controls, serif headings and local illustration. Keep pricing units together, identify the source for coverage, and separate advertised facts from availability. Make the most useful comparison readable without JavaScript. Preserve incoming campaign parameters when a visitor changes filters. Check phone, tablet and desktop layouts, keyboard access, visible selection, tap targets, empty states and direct links. Run check.py and inspect screenshots using TN_SCREEN as the output filename prefix.
+
+## Norris Lake inquiry test
+
+The three homeowner pages use the existing Knox address and fixed subjects starting with
+`TN Guide - Homeowners - Norris Lake - ` followed by Home watch, Home watch cost or Rental turnover.
+Count a received, non-test conversation once. A draft, a click and a copied checklist are not inquiries.
+Record the original page even if the conversation later changes services. Do not collect form data,
+customer names or addresses in reports. Ask for permission before any introduction.
