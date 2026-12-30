@@ -14,7 +14,11 @@ with tempfile.TemporaryDirectory() as tmp:
     out = Path(tmp) / 'launch.zip'
     subprocess.run([sys.executable, '-B', str(here / 'package.py'), str(out),
                     '--release-domain', 'tnserviceguide.com'], check=True, capture_output=True)
-    files = {name: ZipFile(out).read(name).decode() for name in ZipFile(out).namelist()}
+    files = {name: ZipFile(out).read(name).decode() for name in ZipFile(out).namelist() if not name.endswith('.png')}
+    with ZipFile(out) as archive:
+        for card in ('guide.png','norris.png','douglas.png'):
+            image = archive.read(card)
+            assert image.startswith(b'\x89PNG') and image[16:24] == bytes.fromhex('000004b000000276')
     assert all('goatcounter.com' not in body for body in files.values())
     measured = Path(tmp) / 'measured.zip'
     command = [sys.executable, '-B', str(here / 'package.py'), str(measured), '--goatcounter']
@@ -71,7 +75,12 @@ for name, page in pages.items():
     assert graph['WebPage']['url'] == url and graph['WebPage']['@id'] == url, name
     assert graph['WebSite']['url'] == base
     assert f'<meta property="og:url" content="{url}">' in page, name
-    assert page.count('<meta property="og:title"') == 1 and '<meta name="twitter:card" content="summary">' in page
+    assert page.count('<meta property="og:title"') == 1 and '<meta name="twitter:card" content="summary_large_image">' in page
+    card = 'norris' if name.startswith('norris-lake/') else 'douglas' if name.startswith('douglas-lake/') else 'guide'
+    assert f'property="og:image" content="{base}{card}.png"' in page
+    assert f'name="twitter:image" content="{base}{card}.png"' in page
+    assert 'rewardlawn.com' not in page and 'Reward Landscaping' not in page
+    assert graph['WebSite']['sameAs'][0] in pages['about/index.html']
     assert page.index('ld+json') < page.index('</head>'), name
     crumbs = graph['BreadcrumbList']['itemListElement']
     assert [c['position'] for c in crumbs] == list(range(1, len(crumbs) + 1))
@@ -131,7 +140,6 @@ assert all(b['@type'] == 'Organization' and 'address' not in b for b in business
 # Provider names exclude editorial labels. The price explainer is not a second provider.
 for slug, names in {
     'storm-checks': ['Lenz Cleaning'],
-    'landscaping': ['Reward Landscaping'],
     'boat-detailing': ['Norris Lake Pressure Washing', 'Knoxville Boat Detail LLC'],
     'boat-storage': ['Anchor Outdoors', 'Water’s Edge Boat & RV Storage'],
     'home-watch': ['True-Grit Services', 'Lenz Cleaning'],
@@ -144,7 +152,7 @@ for slug, names in {
     assert all(item['url'].startswith('https://') and not item['url'].startswith(base) for item in entries)
     assert graphs[f'norris-lake/{slug}/index.html']['WebPage']['dateModified'] == '2026-12-15'
 # Unmarked articles (questions, policies, price notes) never become businesses.
-for unmarked in ('about/index.html', 'norris-lake/dock-adjustment-cost/index.html'):
+for unmarked in ('norris-lake/landscaping/index.html', 'about/index.html', 'norris-lake/dock-adjustment-cost/index.html'):
     assert businesses(unmarked) == [], unmarked
 assert all('price' not in json.dumps(b).lower() for name in pages for b in businesses(name))
 

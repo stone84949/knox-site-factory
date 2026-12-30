@@ -55,6 +55,7 @@ def release_metadata(page, url, base):
     if checked_date(page):
         webpage['dateModified'] = checked_date(page)
     graph = [{'@type': 'WebSite', '@id': base + '#website', 'url': base, 'name': 'TN Service Guide',
+              'sameAs': ['https://www.facebook.com/TNServiceGuide/'],
               'publisher': {'@type': 'Organization', 'name': 'Knox Site Factory'}},
              webpage,
              {'@type': 'BreadcrumbList', '@id': url + '#breadcrumb', 'itemListElement': [
@@ -67,11 +68,20 @@ def release_metadata(page, url, base):
             {'@type': 'ListItem', 'position': i, 'item': business}
             for i, business in enumerate(businesses, 1)]})
     data = json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False)
+    card = {'norris-lake': 'norris', 'douglas-lake': 'douglas'}.get(url.removeprefix(base).split('/')[0], 'guide')
+    image = base + card + '.png'
+    alt = {'norris': 'Norris Lake', 'douglas': 'Douglas Lake', 'guide': 'East Tennessee lakes'}[card]
     tags = [f'<meta property="og:type" content="website">',
             f'<meta property="og:site_name" content="TN Service Guide">',
             f'<meta property="og:title" content="{escape(title)}">',
             f'<meta property="og:url" content="{url}">',
-            '<meta name="twitter:card" content="summary">']
+            f'<meta property="og:image" content="{image}">',
+            f'<meta property="og:image:alt" content="TN Service Guide · {alt}">',
+            '<meta property="og:image:width" content="1200">',
+            '<meta property="og:image:height" content="630">',
+            f'<meta name="twitter:image" content="{image}">',
+            f'<meta name="twitter:image:alt" content="TN Service Guide · {alt}">',
+            '<meta name="twitter:card" content="summary_large_image">']
     if description:
         tags.insert(3, f'<meta property="og:description" content="{description.group(1)}">')
     tags.append('<script type="application/ld+json">' + data.replace('</', '<\\/') + '</script>')
@@ -105,7 +115,7 @@ if set(files) != {'index.html','about/index.html','norris-lake/dock-care/index.h
                       'norris-lake/home-watch/index.html','norris-lake/home-watch-cost/index.html',
                       'norris-lake/storm-checks/index.html','norris-lake/landscaping/index.html',
                       'norris-lake/boat-detailing/index.html','norris-lake/boat-storage/index.html',
-                      'norris-lake/rental-turnover/index.html','cabin.svg','icon.svg','lake.svg','guide.css','robots.txt','norris-lake/dock-adjustment-cost/index.html'}:
+                      'norris-lake/rental-turnover/index.html','guide.png','norris.png','douglas.png','cabin.svg','icon.svg','lake.svg','guide.css','robots.txt','norris-lake/dock-adjustment-cost/index.html'}:
     raise ValueError('Unexpected site file set')
 if args.release_domain:
     base = 'https://' + args.release_domain + '/'

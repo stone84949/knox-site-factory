@@ -115,3 +115,9 @@ header a:last-child{margin-left:10px}
  .sheet li{list-style-type:square;margin:12px 0}
  .sheet:before{content:"Norris Lake  /  TN Service Guide";font-weight:bold}
 }
+
+/* Standalone navigation and source links need room for a fingertip. */
+main > a, main p > a, aside > a, main > small > a {
+  display:inline-block; max-width:100%; min-height:44px; padding-block:11px; overflow-wrap:anywhere;
+}
+main input[type=checkbox]{width:24px;height:24px;flex-shrink:0;vertical-align:middle}
