@@ -135,14 +135,15 @@ for slug, names in {
     'boat-detailing': ['Norris Lake Pressure Washing', 'Knoxville Boat Detail LLC'],
     'boat-storage': ['Anchor Outdoors', 'Water’s Edge Boat & RV Storage'],
     'home-watch': ['True-Grit Services', 'Lenz Cleaning'],
-    'rental-turnover': ['Lenz Cleaning', 'True-Grit Services', 'Rent Norris Lake House', 'Norris Lake Villas'],
+    'rental-turnover': ['Lenz Cleaning', 'Sudgo', 'True-Grit Services', 'Rent Norris Lake House', 'Norris Lake Villas'],
     'home-watch-cost': ['True-Grit Services'],
 }.items():
     entries = businesses(f'norris-lake/{slug}/index.html')
     assert [item['name'] for item in entries] == names, slug
     assert all(item['@type'] == 'Organization' and 'address' not in item for item in entries)
     assert all(item['url'].startswith('https://') and not item['url'].startswith(base) for item in entries)
-    assert graphs[f'norris-lake/{slug}/index.html']['WebPage']['dateModified'] == '2026-12-15'
+    checked = '2026-12-30' if slug == 'rental-turnover' else '2026-12-15'
+    assert graphs[f'norris-lake/{slug}/index.html']['WebPage']['dateModified'] == checked
 # Unmarked articles (questions, policies, price notes) never become businesses.
 for unmarked in ('about/index.html', 'norris-lake/dock-adjustment-cost/index.html'):
     assert businesses(unmarked) == [], unmarked
